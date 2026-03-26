@@ -1,0 +1,53 @@
+{
+  "@@locale": "en",
+  "appTitle": "HN Thread Explorer",
+  "threadScreenTitle": "HN Thread Explorer (Story ID: {itemId})",
+  "@threadScreenTitle": {
+    "placeholders": {
+      "itemId": {"type": "int"}
+    }
+  },
+  "promptIntro": "Enter a Hacker News item id (story or comment). Try {defaultId} for a large story thread or {exampleId} for a comment-rooted thread.",
+  "@promptIntro": {
+    "placeholders": {
+      "defaultId": {"type": "int"},
+      "exampleId": {"type": "int"}
+    }
+  },
+  "fieldItemIdLabel": "Story / item ID",
+  "validationEnterId": "Enter an id",
+  "validationPositiveInteger": "Enter a positive integer",
+  "openThread": "Open thread",
+  "errorCouldNotLoad": "Could not load thread",
+  "retry": "Retry",
+  "noCommentsInThread": "No comments in this thread.",
+  "topLevelComment": "Top-level comment",
+  "directReplyPrefix": "Direct reply to ",
+  "parentCommentFallback": "parent comment",
+  "deletedLabel": "[deleted]",
+  "tooltipExpandReplies": "Expand replies",
+  "tooltipCollapseReplies": "Collapse replies",
+  "tooltipNoNestedReplies": "No nested replies",
+  "depthLabel": "Depth {depth}",
+  "@depthLabel": {
+    "placeholders": {
+      "depth": {"type": "int"}
+    }
+  },
+  "nestedRepliesHidden": "{count, plural, one{{count} nested reply hidden — tap to show} other{{count} nested replies hidden — tap to show}}",
+  "@nestedRepliesHidden": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "directRepliesBelow": "{count, plural, one{{count} direct reply below — tap row to hide} other{{count} direct replies below — tap row to hide}}",
+  "@directRepliesBelow": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "languageMenu": "Language",
+  "languageEnglish": "English",
+  "languageSpanish": "Español",
+  "languageHindi": "हिन्दी"
+}
