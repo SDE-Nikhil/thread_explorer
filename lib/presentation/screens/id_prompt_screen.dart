@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:thread_explorer/l10n/app_localizations.dart';
 
+import '../../core/constants/app_constants.dart';
+import '../../core/utils/string_validators.dart';
 import '../../domain/usecases/load_thread_usecase.dart';
 import '../thread_explorer/bloc/thread_explorer_bloc.dart';
 import '../thread_explorer/view/thread_explorer_screen.dart';
+import '../widgets/language_menu_button.dart';
 
-/// Entry view: choose an item id, then push the thread explorer (MVVM + Bloc).
 class IdPromptScreen extends StatefulWidget {
   const IdPromptScreen({super.key});
 
@@ -14,7 +17,9 @@ class IdPromptScreen extends StatefulWidget {
 }
 
 class _IdPromptScreenState extends State<IdPromptScreen> {
-  final _controller = TextEditingController(text: '32540883');
+  late final TextEditingController _controller = TextEditingController(
+    text: '${AppConstants.defaultItemId}',
+  );
   final _formKey = GlobalKey<FormState>();
 
   @override
@@ -44,9 +49,14 @@ class _IdPromptScreenState extends State<IdPromptScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('HN Thread Explorer'),
+        title: Text(l10n.appTitle),
+        actions: const [
+          LanguageMenuButton(),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(24),
@@ -56,26 +66,26 @@ class _IdPromptScreenState extends State<IdPromptScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Enter a Hacker News item id (story or comment). '
-                'Try 32540883 for a large thread or 166666 per the brief.',
+                l10n.promptIntro(
+                  AppConstants.defaultItemId,
+                  AppConstants.exampleCommentRootId,
+                ),
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
               const SizedBox(height: 24),
               TextFormField(
                 controller: _controller,
-                decoration: const InputDecoration(
-                  labelText: 'Story / item ID',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.fieldItemIdLabel,
+                  border: const OutlineInputBorder(),
                 ),
                 keyboardType: TextInputType.number,
                 validator: (value) {
-                  final v = value?.trim() ?? '';
-                  if (v.isEmpty) {
-                    return 'Enter an id';
+                  if (StringValidators.isBlank(value)) {
+                    return l10n.validationEnterId;
                   }
-                  final n = int.tryParse(v);
-                  if (n == null || n <= 0) {
-                    return 'Enter a positive integer';
+                  if (!StringValidators.isValidItemIdInput(value)) {
+                    return l10n.validationPositiveInteger;
                   }
                   return null;
                 },
@@ -83,7 +93,7 @@ class _IdPromptScreenState extends State<IdPromptScreen> {
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: _submit,
-                child: const Text('Open thread'),
+                child: Text(l10n.openThread),
               ),
             ],
           ),

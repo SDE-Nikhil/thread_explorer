@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:thread_explorer/l10n/app_localizations.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
+import '../../core/constants/ui_layout_constants.dart';
 import '../../domain/entities/thread_visible_row.dart';
 import 'rich_comment_html.dart';
 
@@ -14,8 +16,7 @@ class CommentThreadTile extends StatelessWidget {
   final ThreadVisibleRow row;
   final VoidCallback onToggleCollapse;
 
-  /// Extra horizontal inset per nesting level (beyond the card padding).
-  static const double _depthIndent = 12;
+  static double get _depthIndent => UiLayoutConstants.threadDepthIndent;
 
   Color _accentForDepth(ColorScheme scheme, int depth) {
     final hues = <Color>[
@@ -38,22 +39,34 @@ class CommentThreadTile extends StatelessWidget {
     return Color.lerp(base, theme.colorScheme.surfaceContainerHigh, t) ?? base;
   }
 
-  String _parentLabel() {
+  String _parentAuthorDisplay(AppLocalizations l10n) {
     final a = row.parentAuthor;
     if (a == null || a.trim().isEmpty) {
-      return 'parent comment';
+      return l10n.parentCommentFallback;
     }
     return a;
+  }
+
+  String _timeagoLocaleCode(BuildContext context) {
+    final code = Localizations.localeOf(context).languageCode;
+    if (code == 'es' || code == 'hi') {
+      return code;
+    }
+    return 'en';
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final node = row.node;
     final hasReplies = row.directChildCount > 0;
     final collapsed = row.isCollapsed;
-    final relative = timeago.format(node.createdAt, locale: 'en');
+    final relative = timeago.format(
+      node.createdAt,
+      locale: _timeagoLocaleCode(context),
+    );
     final accent = _accentForDepth(scheme, row.depth);
     final indent = row.depth * _depthIndent;
 
@@ -96,7 +109,7 @@ class CommentThreadTile extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'Top-level comment',
+                            l10n.topLevelComment,
                             style: theme.textTheme.labelMedium?.copyWith(
                               color: scheme.onSurfaceVariant,
                               fontWeight: FontWeight.w600,
@@ -126,9 +139,9 @@ class CommentThreadTile extends StatelessWidget {
                                   height: 1.35,
                                 ),
                                 children: [
-                                  const TextSpan(text: 'Direct reply to '),
+                                  TextSpan(text: l10n.directReplyPrefix),
                                   TextSpan(
-                                    text: _parentLabel(),
+                                    text: _parentAuthorDisplay(l10n),
                                     style: TextStyle(
                                       color: scheme.onSurface,
                                       fontWeight: FontWeight.w700,
@@ -160,8 +173,8 @@ class CommentThreadTile extends StatelessWidget {
                         child: hasReplies
                             ? Tooltip(
                                 message: collapsed
-                                    ? 'Expand replies'
-                                    : 'Collapse replies',
+                                    ? l10n.tooltipExpandReplies
+                                    : l10n.tooltipCollapseReplies,
                                 child: Text(
                                   collapsed ? '[+]' : '[−]',
                                   style:
@@ -173,7 +186,7 @@ class CommentThreadTile extends StatelessWidget {
                                 ),
                               )
                             : Tooltip(
-                                message: 'No nested replies',
+                                message: l10n.tooltipNoNestedReplies,
                                 child: Icon(
                                   Icons.remove,
                                   size: 18,
@@ -191,7 +204,7 @@ class CommentThreadTile extends StatelessWidget {
                             runSpacing: 4,
                             children: [
                               Text(
-                                node.author ?? '[deleted]',
+                                node.author ?? l10n.deletedLabel,
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -218,7 +231,7 @@ class CommentThreadTile extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
-                                  'Depth ${row.depth}',
+                                  l10n.depthLabel(row.depth),
                                   style:
                                       theme.textTheme.labelSmall?.copyWith(
                                     color: accent,
@@ -251,8 +264,8 @@ class CommentThreadTile extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 4, left: 32),
                       child: Text(
                         collapsed
-                            ? '${row.directChildCount} nested ${row.directChildCount == 1 ? 'reply' : 'replies'} hidden — tap to show'
-                            : '${row.directChildCount} direct ${row.directChildCount == 1 ? 'reply' : 'replies'} below — tap row to hide',
+                            ? l10n.nestedRepliesHidden(row.directChildCount)
+                            : l10n.directRepliesBelow(row.directChildCount),
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: scheme.onSurfaceVariant
                               .withValues(alpha: 0.9),
@@ -264,7 +277,7 @@ class CommentThreadTile extends StatelessWidget {
                     const SizedBox(height: 8),
                     if (node.isUnavailable)
                       Text(
-                        '[deleted]',
+                        l10n.deletedLabel,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: scheme.onSurfaceVariant,
                           fontStyle: FontStyle.italic,
@@ -275,7 +288,7 @@ class CommentThreadTile extends StatelessWidget {
                       RichCommentHtml(html: node.htmlBody!)
                     else
                       Text(
-                        '[deleted]',
+                        l10n.deletedLabel,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: scheme.onSurfaceVariant,
                           fontStyle: FontStyle.italic,

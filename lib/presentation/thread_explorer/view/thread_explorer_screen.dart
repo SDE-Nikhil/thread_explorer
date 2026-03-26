@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:thread_explorer/l10n/app_localizations.dart';
 
 import '../../../domain/entities/comment_node.dart';
 import '../../../domain/entities/hn_item_type.dart';
 import '../../../domain/entities/thread_visible_row.dart';
 import '../../widgets/comment_thread_tile.dart';
+import '../../widgets/language_menu_button.dart';
 import '../bloc/thread_explorer_bloc.dart';
 import '../bloc/thread_explorer_event.dart';
 import '../bloc/thread_explorer_state.dart';
 
-/// View (MVVM): renders UI from [ThreadExplorerBloc] state.
 class ThreadExplorerScreen extends StatelessWidget {
   const ThreadExplorerScreen({super.key, required this.itemId});
 
@@ -17,13 +18,18 @@ class ThreadExplorerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: Text('HN Thread Explorer (Story ID: $itemId)'),
+        title: Text(l10n.threadScreenTitle(itemId)),
+        actions: const [
+          LanguageMenuButton(),
+        ],
       ),
       body: BlocBuilder<ThreadExplorerBloc, ThreadExplorerState>(
         builder: (context, state) {
@@ -43,7 +49,7 @@ class ThreadExplorerScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Could not load thread',
+                        l10n.errorCouldNotLoad,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 8),
@@ -57,7 +63,7 @@ class ThreadExplorerScreen extends StatelessWidget {
                         onPressed: () => context.read<ThreadExplorerBloc>().add(
                               const ThreadExplorerReloadRequested(),
                             ),
-                        child: const Text('Retry'),
+                        child: Text(l10n.retry),
                       ),
                     ],
                   ),
@@ -96,6 +102,7 @@ class _SuccessBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final rows = flattenVisibleThread(
       thread.topLevelComments,
       collapsedIds,
@@ -115,7 +122,7 @@ class _SuccessBody extends StatelessWidget {
               hasScrollBody: false,
               child: Center(
                 child: Text(
-                  'No comments in this thread.',
+                  l10n.noCommentsInThread,
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
               ),
