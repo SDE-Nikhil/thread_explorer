@@ -5,6 +5,7 @@ import 'package:thread_explorer/l10n/app_localizations.dart';
 import '../../../domain/entities/comment_node.dart';
 import '../../../domain/entities/hn_item_type.dart';
 import '../../../domain/entities/thread_visible_row.dart';
+import '../../../domain/usecases/load_thread_usecase.dart';
 import '../../widgets/comment_thread_tile.dart';
 import '../../widgets/language_menu_button.dart';
 import '../bloc/thread_explorer_bloc.dart';
@@ -20,57 +21,63 @@ class ThreadExplorerScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        title: Text(l10n.threadScreenTitle(itemId)),
-        actions: const [
-          LanguageMenuButton(),
-        ],
+    return BlocProvider(
+      create: (context) => ThreadExplorerBloc(
+        loadThread: context.read<LoadThreadUseCase>(),
+        itemId: itemId,
       ),
-      body: BlocBuilder<ThreadExplorerBloc, ThreadExplorerState>(
-        builder: (context, state) {
-          return switch (state) {
-            ThreadExplorerLoading() => const Center(
-                child: CircularProgressIndicator(),
-              ),
-            ThreadExplorerSuccess(:final thread, :final collapsedIds) =>
-              _SuccessBody(
-                thread: thread,
-                collapsedIds: collapsedIds,
-              ),
-            ThreadExplorerFailure(:final message) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        l10n.errorCouldNotLoad,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        message,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: () => context.read<ThreadExplorerBloc>().add(
-                              const ThreadExplorerReloadRequested(),
-                            ),
-                        child: Text(l10n.retry),
-                      ),
-                    ],
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          title: Text(l10n.threadScreenTitle(itemId)),
+          actions: const [
+            LanguageMenuButton(),
+          ],
+        ),
+        body: BlocBuilder<ThreadExplorerBloc, ThreadExplorerState>(
+          builder: (context, state) {
+            return switch (state) {
+              ThreadExplorerLoading() => const Center(
+                  child: CircularProgressIndicator(),
+                ),
+              ThreadExplorerSuccess(:final thread, :final collapsedIds) =>
+                _SuccessBody(
+                  thread: thread,
+                  collapsedIds: collapsedIds,
+                ),
+              ThreadExplorerFailure(:final message) => Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          l10n.errorCouldNotLoad,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          message,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          onPressed: () => context.read<ThreadExplorerBloc>().add(
+                                const ThreadExplorerReloadRequested(),
+                              ),
+                          child: Text(l10n.retry),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-          };
-        },
+            };
+          },
+        ),
       ),
     );
   }

@@ -18,11 +18,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String promptIntro(int defaultId, int exampleId) {
-    return 'Introduce el id de un ítem de Hacker News (historia o comentario). Prueba $defaultId para un hilo largo o $exampleId para un hilo anclado en un comentario.';
+    return 'Introduce un id numérico (historia o comentario) o una búsqueda como en Hacker News. Prueba $defaultId para un hilo largo o $exampleId para un hilo anclado en un comentario.';
   }
 
   @override
-  String get fieldItemIdLabel => 'Historia / id del ítem';
+  String get fieldItemIdLabel => 'Buscar o id del ítem';
+
+  @override
+  String searchResultsTitle(String query) {
+    return 'Resultados: «$query»';
+  }
+
+  @override
+  String get searchNoResults =>
+      'No hay historias ni comentarios que coincidan.';
+
+  @override
+  String get searchCouldNotLoad =>
+      'No se pudieron cargar los resultados de búsqueda.';
 
   @override
   String get validationEnterId => 'Introduce un id';

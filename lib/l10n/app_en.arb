@@ -7,14 +7,22 @@
       "itemId": {"type": "int"}
     }
   },
-  "promptIntro": "Enter a Hacker News item id (story or comment). Try {defaultId} for a large story thread or {exampleId} for a comment-rooted thread.",
+  "promptIntro": "Enter a numeric item id (story or comment) or type a search like on Hacker News. Try {defaultId} for a large story thread or {exampleId} for a comment-rooted thread.",
   "@promptIntro": {
     "placeholders": {
       "defaultId": {"type": "int"},
       "exampleId": {"type": "int"}
     }
   },
-  "fieldItemIdLabel": "Story / item ID",
+  "fieldItemIdLabel": "Search or item ID",
+  "searchResultsTitle": "Results: \"{query}\"",
+  "@searchResultsTitle": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "searchNoResults": "No stories or comments matched.",
+  "searchCouldNotLoad": "Could not load search results.",
   "validationEnterId": "Enter an id",
   "validationPositiveInteger": "Enter a positive integer",
   "openThread": "Open thread",

@@ -25,5 +25,28 @@ class HnRemoteDataSource {
     return HnItemDto.fromJson(map);
   }
 
+  Future<Map<String, dynamic>> searchStories(String query, int page) async {
+    final uri = Uri(
+      scheme: 'https',
+      host: 'hn.algolia.com',
+      path: '/api/v1/search',
+      queryParameters: {
+        'query': query,
+        'page': '$page',
+      },
+    );
+
+    final response = await _client.get(uri);
+
+    if (response.statusCode != HttpConstants.ok) {
+      throw HnApiException(
+        statusCode: response.statusCode,
+        message: 'Failed to search "$query"',
+      );
+    }
+
+    return json.decode(response.body) as Map<String, dynamic>;
+  }
+
   void close() => _client.close();
 }

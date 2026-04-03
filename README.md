@@ -1,14 +1,29 @@
 # HN Thread Explorer
 
-Production-style Flutter client for **Hacker News** threads: fetch any **story or comment** by id from the Algolia HN JSON API, render **deep nesting**, **collapse/expand** subtrees, and show **rich HTML** (links, emphasis, code) with sensible handling of **dead/deleted** rows.
+Production-style Flutter client for **Hacker News** threads: open a thread by **numeric id** or run a **keyword search** (same Algolia index as the HN website), pick a result, then explore **deep nesting**, **collapse/expand** subtrees, and **rich HTML** (links, emphasis, code) with sensible handling of **dead/deleted** rows.
+
+## Text search (recent)
+
+The home field accepts:
+
+- **Digits only** — treated as a story or comment **item id**; loads that thread directly (unchanged behavior).
+- **Any other text** — calls `GET https://hn.algolia.com/api/v1/search` with your query and shows a **list of hits** (`SearchResultScreen`). Each row shows a title and a short subtitle (e.g. points, comment count, author). **Tapping a row** opens the **story** thread for that hit.
+
+**Comment hits:** Algolia returns a `story_id` distinct from the comment’s `objectID`. The app always navigates using the **story id** so the thread screen matches what users expect when they “open the thread” from search.
+
+**Layers involved:** `StorySearchHit` (domain), `ThreadRepository.searchStories` / `ThreadRepositoryImpl` (parses Algolia `hits`), `SearchStoriesUseCase`, `HnRemoteDataSource.searchStories`, `SearchResultScreen`, and `SearchStoriesUseCase` registered in `AppDependencyScope` next to `LoadThreadUseCase`.
+
+**Thread screen:** `ThreadExplorerScreen` provides its own `BlocProvider<ThreadExplorerBloc>` so each pushed route gets a fresh load for that `itemId`.
 
 ## Screenshots
 
 Android builds; **Material 3** layout with the **language** control (globe) in the app bar.
 
-| Enter story or comment id | Thread view (story banner, nested cards, depth accents) |
+| Home (search or id) | Thread view (story banner, nested cards, depth accents) |
 | :--: | :--: |
 | ![HN Thread Explorer — id prompt](docs/screenshots/01-id-prompt.png) | ![HN Thread Explorer — nested comments](docs/screenshots/02-thread-explorer.png) |
+
+_Add a `docs/screenshots` image for the search results list if you want parity in the readme table._
 
 ---
 
@@ -17,7 +32,8 @@ Android builds; **Material 3** layout with the **language** control (globe) in t
 | Area | What you get |
 |------|----------------|
 | **Thread load** | Single-item fetch drives the whole tree (`children` recursion on the API model). |
-| **Navigation** | Id prompt → thread screen; back to change id. Pull-to-refresh reloads data. |
+| **Navigation** | Home: numeric id → thread; text query → search results → tap → thread. Back stack returns to home or results. Pull-to-refresh reloads the current thread. |
+| **Search** | Algolia HN search API; localized empty / error states; results list with title + subtitle. |
 | **Hierarchy** | Stair-step indent, depth accent, “reply to parent” line, depth badge, comment ids. |
 | **Interaction** | Tap rows **with replies** to collapse/expand; tooltips on expand control. |
 | **Content** | `flutter_html` for body markup; links open via `url_launcher`. |
@@ -29,7 +45,7 @@ Android builds; **Material 3** layout with the **language** control (globe) in t
 
 ## Internationalization (i18n)
 
-- **Source of truth:** `lib/l10n/app_*.arb` — add a key in `app_en.arb`, mirror it in `app_es.arb` / `app_hi.arb`, then `flutter gen-l10n` (runs on `flutter pub get` / build).
+- **Source of truth:** `lib/l10n/app_*.arb` — add a key in `app_en.arb`, mirror it in `app_es.arb` / `app_hi.arb`, then `flutter gen-l10n` (runs on `flutter pub get` / build). Search UI uses keys such as `searchResultsTitle`, `searchNoResults`, `searchCouldNotLoad`, and the home field copy was updated for “search or id”.
 - **Runtime API:** `AppLocalizations.of(context)!` for all user-visible strings in presentation widgets.
 - **Locale control:** `LocaleScope` + `LanguageMenuButton` (app bar). `MaterialApp.locale` updates and rebuilds localized widgets.
 - **Relative time:** `registerTimeagoLocales()` registers `es` / `hi` messages at startup; comment tiles use `Localizations.localeOf(context).languageCode`.
@@ -43,7 +59,7 @@ The codebase follows **layered Clean Architecture** with a thin **shared core** 
 | Layer | Responsibility | Depends on |
 |--------|----------------|------------|
 | **core** | Cross-cutting **constants**, **URI construction**, **HTTP primitives**, **small pure utils**, **supported locales**. User-facing copy lives in **l10n**, not hardcoded in widgets. | Dart only in `utils` / `constants` / `network` (no Flutter). |
-| **domain** | Entities (`CommentNode`, `LoadedThread`), `flattenVisibleThread`, `ThreadRepository` contract, `LoadThreadUseCase`. | Nothing below `core` for types; **no** `dynamic` in domain. |
+| **domain** | Entities (`CommentNode`, `LoadedThread`, `StorySearchHit`), `flattenVisibleThread`, `ThreadRepository` contract, `LoadThreadUseCase`, `SearchStoriesUseCase`. | Nothing below `core` for types; **no** `dynamic` in domain. |
 | **data** | DTOs, JSON parsing, `HnRemoteDataSource`, mappers, `ThreadRepositoryImpl`. | domain, core |
 | **presentation** | Widgets, navigation, `ThreadExplorerBloc` + states/events. | domain (use cases), Flutter, `flutter_bloc` |
 | **app** | `AppDependencyScope` — composes data sources → repository → use case via `RepositoryProvider`. | data, domain, `flutter_bloc` |
@@ -52,8 +68,8 @@ The codebase follows **layered Clean Architecture** with a thin **shared core** 
 
 **State management (explicit):**
 
-- **Global / cross-route:** `LoadThreadUseCase` and `ThreadRepository` from `RepositoryProvider` (composition root).
-- **Per-thread screen:** `ThreadExplorerBloc` created when you push `ThreadExplorerScreen` (family-by-route pattern without `bloc`’s `family` API — one bloc instance per navigation).
+- **Global / cross-route:** `LoadThreadUseCase`, `SearchStoriesUseCase`, and `ThreadRepository` from `RepositoryProvider` (composition root).
+- **Per-thread screen:** `ThreadExplorerBloc` is created inside `ThreadExplorerScreen` via `BlocProvider` (one bloc instance per route — same idea as a per-route “family” without `bloc`’s `family` API).
 
 ---
 
@@ -85,10 +101,11 @@ The codebase follows **layered Clean Architecture** with a thin **shared core** 
 
 | Item | Detail |
 |------|--------|
-| **Endpoint** | `GET https://hn.algolia.com/api/v1/items/{id}` |
+| **Item (thread load)** | `GET https://hn.algolia.com/api/v1/items/{id}` |
+| **Search** | `GET https://hn.algolia.com/api/v1/search?query=…&page=…` — returns JSON with a `hits` array (stories and comments). |
 | **Docs** | [hn.algolia.com/api](https://hn.algolia.com/api/) |
-| **Client code** | `HnApiEndpoints.item(id)` in `lib/core/network/hn_api_endpoints.dart` |
-| **Gotcha** | Building `Uri` with `resolve` on `…/items` **without** a trailing slash turns `…/items` + `id` into `…/v1/{id}` → **404**. This project uses an explicit path builder. |
+| **Client code** | `HnApiEndpoints.item(id)` for items; search URI built in `HnRemoteDataSource.searchStories`. |
+| **Gotcha** | Building `Uri` with `resolve` on `…/items` **without** a trailing slash turns `…/items` + `id` into `…/v1/{id}` → **404**. This project uses an explicit path builder for item URLs. |
 
 ---
 
@@ -133,15 +150,15 @@ lib/
 │   ├── mappers/
 │   └── repositories/
 ├── domain/
-│   ├── entities/
+│   ├── entities/                      # e.g. comment_node, story_search_hit.dart
 │   ├── repositories/
-│   └── usecases/
+│   └── usecases/                      # load_thread_usecase, search_stories_usecase
 ├── main.dart
 └── presentation/
     ├── screens/
     ├── thread_explorer/
     │   ├── bloc/
-    │   └── view/
+    │   └── view/                        # thread_explorer_screen, search_result_screen
     └── widgets/
         └── language_menu_button.dart  # Locale switcher
 ```

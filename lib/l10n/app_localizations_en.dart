@@ -18,11 +18,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String promptIntro(int defaultId, int exampleId) {
-    return 'Enter a Hacker News item id (story or comment). Try $defaultId for a large story thread or $exampleId for a comment-rooted thread.';
+    return 'Enter a numeric item id (story or comment) or type a search like on Hacker News. Try $defaultId for a large story thread or $exampleId for a comment-rooted thread.';
   }
 
   @override
-  String get fieldItemIdLabel => 'Story / item ID';
+  String get fieldItemIdLabel => 'Search or item ID';
+
+  @override
+  String searchResultsTitle(String query) {
+    return 'Results: \"$query\"';
+  }
+
+  @override
+  String get searchNoResults => 'No stories or comments matched.';
+
+  @override
+  String get searchCouldNotLoad => 'Could not load search results.';
 
   @override
   String get validationEnterId => 'Enter an id';

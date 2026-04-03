@@ -2,8 +2,16 @@
   "@@locale": "hi",
   "appTitle": "HN थ्रेड एक्सप्लोरर",
   "threadScreenTitle": "HN थ्रेड एक्सप्लोरर (स्टोरी ID: {itemId})",
-  "promptIntro": "Hacker News आइटम id दर्ज करें (स्टोरी या कमेंट)। बड़े स्टोरी थ्रेड के लिए {defaultId} या कमेंट-रूट थ्रेड के लिए {exampleId} आज़माएँ।",
-  "fieldItemIdLabel": "स्टोरी / आइटम ID",
+  "promptIntro": "संख्यात्मक आइटम id (स्टोरी या कमेंट) दर्ज करें या Hacker News जैसा खोज टेक्स्ट। बड़े स्टोरी थ्रेड के लिए {defaultId} या कमेंट-रूट थ्रेड के लिए {exampleId} आज़माएँ।",
+  "fieldItemIdLabel": "खोज या आइटम ID",
+  "searchResultsTitle": "परिणाम: \"{query}\"",
+  "@searchResultsTitle": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "searchNoResults": "कोई स्टोरी या कमेंट मेल नहीं खाता।",
+  "searchCouldNotLoad": "खोज परिणाम लोड नहीं हो सके।",
   "validationEnterId": "कृपया id दर्ज करें",
   "validationPositiveInteger": "धनात्मक पूर्णांक दर्ज करें",
   "openThread": "थ्रेड खोलें",

@@ -2,8 +2,16 @@
   "@@locale": "es",
   "appTitle": "Explorador de hilos HN",
   "threadScreenTitle": "Explorador de hilos HN (ID: {itemId})",
-  "promptIntro": "Introduce el id de un ítem de Hacker News (historia o comentario). Prueba {defaultId} para un hilo largo o {exampleId} para un hilo anclado en un comentario.",
-  "fieldItemIdLabel": "Historia / id del ítem",
+  "promptIntro": "Introduce un id numérico (historia o comentario) o una búsqueda como en Hacker News. Prueba {defaultId} para un hilo largo o {exampleId} para un hilo anclado en un comentario.",
+  "fieldItemIdLabel": "Buscar o id del ítem",
+  "searchResultsTitle": "Resultados: «{query}»",
+  "@searchResultsTitle": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "searchNoResults": "No hay historias ni comentarios que coincidan.",
+  "searchCouldNotLoad": "No se pudieron cargar los resultados de búsqueda.",
   "validationEnterId": "Introduce un id",
   "validationPositiveInteger": "Introduce un entero positivo",
   "openThread": "Abrir hilo",

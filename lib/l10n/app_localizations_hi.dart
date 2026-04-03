@@ -18,11 +18,22 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String promptIntro(int defaultId, int exampleId) {
-    return 'Hacker News आइटम id दर्ज करें (स्टोरी या कमेंट)। बड़े स्टोरी थ्रेड के लिए $defaultId या कमेंट-रूट थ्रेड के लिए $exampleId आज़माएँ।';
+    return 'संख्यात्मक आइटम id (स्टोरी या कमेंट) दर्ज करें या Hacker News जैसा खोज टेक्स्ट। बड़े स्टोरी थ्रेड के लिए $defaultId या कमेंट-रूट थ्रेड के लिए $exampleId आज़माएँ।';
   }
 
   @override
-  String get fieldItemIdLabel => 'स्टोरी / आइटम ID';
+  String get fieldItemIdLabel => 'खोज या आइटम ID';
+
+  @override
+  String searchResultsTitle(String query) {
+    return 'परिणाम: \"$query\"';
+  }
+
+  @override
+  String get searchNoResults => 'कोई स्टोरी या कमेंट मेल नहीं खाता।';
+
+  @override
+  String get searchCouldNotLoad => 'खोज परिणाम लोड नहीं हो सके।';
 
   @override
   String get validationEnterId => 'कृपया id दर्ज करें';

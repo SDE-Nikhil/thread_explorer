@@ -115,14 +115,32 @@ abstract class AppLocalizations {
   /// No description provided for @promptIntro.
   ///
   /// In en, this message translates to:
-  /// **'Enter a Hacker News item id (story or comment). Try {defaultId} for a large story thread or {exampleId} for a comment-rooted thread.'**
+  /// **'Enter a numeric item id (story or comment) or type a search like on Hacker News. Try {defaultId} for a large story thread or {exampleId} for a comment-rooted thread.'**
   String promptIntro(int defaultId, int exampleId);
 
   /// No description provided for @fieldItemIdLabel.
   ///
   /// In en, this message translates to:
-  /// **'Story / item ID'**
+  /// **'Search or item ID'**
   String get fieldItemIdLabel;
+
+  /// No description provided for @searchResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Results: \"{query}\"'**
+  String searchResultsTitle(String query);
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No stories or comments matched.'**
+  String get searchNoResults;
+
+  /// No description provided for @searchCouldNotLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load search results.'**
+  String get searchCouldNotLoad;
 
   /// No description provided for @validationEnterId.
   ///
